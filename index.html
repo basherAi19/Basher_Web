@@ -8411,8 +8411,53 @@ body.light-mode #about h1 {
     if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
     const io = new IntersectionObserver(entries => {
         entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.12 }); 
     els.forEach(e => io.observe(e));
+})();
+</script>
+<script>
+/* ===== حفظ دخول الطالب للكورس (يدخل البريد والكود مرة واحدة فقط) ===== */
+(function () {
+    const KEY = 'bq_course_access_v1';
+
+    // توحيد قوائم الإيميلات بأحرف صغيرة
+    Object.values(coursesData).forEach(c => {
+        if (c.allowedEmails) c.allowedEmails = c.allowedEmails.map(e => e.trim().toLowerCase());
+    });
+
+    function loadAccess() {
+        try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+    }
+
+    // بعد نجاح الدخول بالبريد والكود نحفظ البريد لهذا الكورس
+    const originalUnlock = window.unlockCourse;
+    window.unlockCourse = function () {
+        const email = document.getElementById('studentEmailInput').value.trim().toLowerCase();
+        originalUnlock();
+        if (document.getElementById('lecture-content').style.display === 'block') {
+            const access = loadAccess();
+            access[currentPendingCourse] = email;
+            try { localStorage.setItem(KEY, JSON.stringify(access)); } catch (e) { }
+            document.getElementById('courseSecretInput').value = '';
+        }
+    };
+
+    // عند فتح كورس محفوظ ندخل مباشرة بدون طلب البيانات
+    const originalOpen = window.openCourse;
+    window.openCourse = function (key) {
+        originalOpen(key);
+        const course = coursesData[key];
+        if (!course) return;
+        document.getElementById('courseSecretInput').value = '';
+        const email = loadAccess()[key];
+        // إذا حذف المدرب البريد من القائمة يتوقف الدخول التلقائي
+        if (!email || !(course.allowedEmails || []).includes(email)) return;
+        document.getElementById('course-lock-zone').style.display = 'none';
+        document.getElementById('lecture-content').style.display = 'block';
+        document.getElementById('selectedCourseTitle').innerText = course.title;
+        buildLessonsList(course);
+        startProtectiveWatermark(email);
+    };
 })();
 </script>
 </body>
