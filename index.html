@@ -8394,12 +8394,12 @@ body.light-mode #about h1 {
         const w = roles[r];
         if (!del) {
             c++; el.textContent = w.slice(0, c);
-            if (c >= w.length) { del = true; setTimeout(tick, 1700); return; }
-            setTimeout(tick, 70);
+            if (c >= w.length) { del = true; setTimeout(tick, 2700); return; }
+            setTimeout(tick, 110);
         } else {
             c--; el.textContent = w.slice(0, c);
-            if (c <= 0) { del = false; r = (r + 1) % roles.length; setTimeout(tick, 350); return; }
-            setTimeout(tick, 32);
+            if (c <= 0) { del = false; r = (r + 1) % roles.length; setTimeout(tick, 550); return; }
+            setTimeout(tick, 50);
         }
     }
     tick();
